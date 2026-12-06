@@ -532,13 +532,10 @@ body.presenting .exit-present.idle{transform:translateY(-10px)}
 .fin .sub{margin-top:1.5rem;font:500 clamp(1.05rem,1.9vw,1.5rem)/1.35 var(--ff-head);color:#d7e0ec;max-width:30ch}
 .fin-foot{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--line);font:500 .76rem/1.6 var(--ff-mono);letter-spacing:.06em;color:var(--muted);max-width:60ch}
 .fin-actions{margin-top:1.4rem}
-.portrait-wrap{position:relative;justify-self:center;width:min(100%,370px)}
-.orb{position:absolute;left:50%;top:50%;width:128%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px dashed rgba(0,212,255,.3);animation:spin 55s linear infinite;pointer-events:none}
-.orb::after{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--yellow);box-shadow:0 0 16px var(--yellow)}
-.orb.o2{width:154%;border-color:rgba(255,194,32,.2);animation-duration:80s;animation-direction:reverse}
-.orb.o2::after{background:var(--cyan);box-shadow:0 0 16px var(--cyan)}
-.portrait{position:relative;aspect-ratio:4/5;border-radius:999px 999px 28px 28px;padding:10px;border:1px solid rgba(255,194,32,.5);background:linear-gradient(160deg,rgba(255,194,32,.22),rgba(0,212,255,.1));box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 90px rgba(0,113,206,.4)}
-.portrait .frame-in{border-radius:999px 999px 20px 20px}
+.portrait-wrap{position:relative;justify-self:center;width:100%;max-width:620px}
+.orb{display:none} /* the round orbit rings don't suit a rectangle */
+.portrait{position:relative;aspect-ratio:4/3;border-radius:26px;padding:10px;border:1px solid rgba(255,194,32,.5);background:linear-gradient(160deg,rgba(255,194,32,.22),rgba(0,212,255,.1));box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 90px rgba(0,113,206,.4)}
+.portrait .frame-in{border-radius:18px}
 
 /* ═══════════ 12. RESPONSIVE ═══════════ */
 @media (max-width:1100px){
@@ -548,7 +545,7 @@ body.presenting .exit-present.idle{transform:translateY(-10px)}
   .hero-shade{background:linear-gradient(0deg,rgba(7,17,31,.85),rgba(7,17,31,.35) 70%)}
   .initiative{grid-template-columns:1fr 1fr}
   .initiative .label{grid-column:1/-1}
-  .portrait-wrap{width:min(78%,340px)}
+  .portrait-wrap{width:100%;max-width:560px}
   .fin{text-align:left}
 }
 @media (max-width:900px){
@@ -606,6 +603,11 @@ body.presenting .exit-present.idle{transform:translateY(-10px)}
 @media (max-height:700px) and (min-width:901px){
   .slide{padding-top:calc(var(--nav-h) + .5rem)}
 }
+
+/* ── SLIDE 13 — VIDÉO ── */
+.s13{--accent:var(--yellow);--bg:radial-gradient(900px 600px at 70% 0%,rgba(0,212,255,.14),transparent 60%),radial-gradient(900px 600px at 0% 100%,rgba(255,194,32,.08),transparent 60%),#06101C}
+.vid-wrap{margin-top:1.5rem;padding:10px;border-radius:26px;border:1px solid rgba(255,194,32,.45);background:linear-gradient(135deg,rgba(255,194,32,.16),rgba(0,212,255,.08));box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 70px rgba(0,113,206,.25)}
+.vid-wrap video{display:block;width:100%;max-height:68vh;border-radius:18px;background:#000;object-fit:contain}
 
 /* ═══════════ 13. ACCESSIBILITÉ : MOUVEMENT RÉDUIT ═══════════ */
 @media (prefers-reduced-motion:reduce){
@@ -1279,13 +1281,28 @@ body.presenting .exit-present.idle{transform:translateY(-10px)}
       <span class="orb" aria-hidden="true"></span><span class="orb o2" aria-hidden="true"></span>
       <div class="portrait">
         <div class="frame-in">
-          <img src="assets/images/NoQuestions-plz.jpg" alt="Photo personnelle du présentateur" loading="lazy" onerror="this.remove()">
+          <img src="assets/images/Funny-End-of-Presentation-Meme.jpg" alt="Photo personnelle du présentateur" loading="lazy" onerror="this.remove()">
           <div class="ph">
             <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
           </div>
         </div>
       </div>
     </figure>
+  </div>
+</section>
+<!-- ═════════════════ SLIDE 13 — cat-dancing ═════════════════ -->
+<section class="slide s13" id="s13" data-nav="Vidéo" aria-label="Diapositive 13 : Vidéo" tabindex="-1">
+  <div class="slide-inner">
+    <header>
+      <p class="kicker reveal"><i>13</i> Vidéo</p>
+      <h2 class="title reveal" style="--d:120">dancing-cat(why-not)</h2>
+    </header>
+    <div class="vid-wrap reveal zoom" style="--d:250" data-noswipe>
+      <video id="slideVideo" controls preload="metadata" playsinline>
+        <source src="assets/videos/video.mp4" type="video/mp4">
+        Votre navigateur ne supporte pas la lecture vidéo.
+      </video>
+    </div>
   </div>
 </section>
 
@@ -1365,6 +1382,7 @@ function setCur(i) {
   try { history.replaceState(null, '', `#slide-${i + 1}`); } catch (e) {}
   updateProgress();
   if (i !== 5) stopAuto();
+  if (i !== 12) { const v = $('#slideVideo'); if (v) v.pause(); }
   if (!presenting) scheduleHooks();
 }
 
@@ -1520,7 +1538,7 @@ document.addEventListener('keydown', e => {
   if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   const k = e.key;
   if (menuOpen) { if (k === 'Escape') { e.preventDefault(); closeMenu(); } return; }
-  const onCtl = t && t.closest && t.closest('button,a');
+  const onCtl = t && t.closest && t.closest('button,a,video');
   switch (k) {
     case 'ArrowRight': e.preventDefault(); next(); break;
     case 'ArrowLeft':  e.preventDefault(); prev(); break;
